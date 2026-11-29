@@ -56,6 +56,7 @@
     .change-kind.added { color:#86efac; }
     .change-kind.modified { color:#fcd34d; }
     .change-kind.removed { color:#fca5a5; }
+    .change-kind.pending { color:#fcd34d; }
     .change-detail { margin:5px 0 0; color:#aebbd4; font-size:.76rem; line-height:1.5; overflow-wrap:anywhere; }
     .change-empty { margin:0; color:#9daecc; font-size:.82rem; }
     .calendar-panel { min-width:0; padding:22px; border:1px solid #27324b; border-radius:18px; background:#0e1526; box-shadow:0 24px 80px #0003; }
@@ -477,7 +478,7 @@
       const item = document.createElement('div'); item.className = 'change-item';
       const heading = document.createElement('div'); heading.className = 'change-item-title';
       const marker = document.createElement('span'); marker.className = 'change-kind ' + kind;
-      marker.textContent = kind === 'added' ? 'NEW' : kind === 'modified' ? 'CHANGED' : 'REMOVED';
+      marker.textContent = kind === 'added' ? 'NEW' : kind === 'modified' ? 'CHANGED' : kind === 'pending' ? 'POSSIBLY REMOVED' : 'REMOVED';
       const safeUrl = safeHttpUrl(url);
       const name = document.createElement(safeUrl ? 'a' : 'span');
       name.textContent = title || 'Untitled event';
@@ -504,6 +505,19 @@
         const empty = document.createElement('p'); empty.className = 'change-empty';
         empty.textContent = data.baselineAvailable ? 'No event changes have been detected yet.' : 'Change tracking starts with the next successful refresh.';
         content.append(empty); return;
+      }
+      const pending = Array.isArray(data.pendingRemovals) ? data.pendingRemovals : [];
+      if (pending.length) {
+        const notice = document.createElement('section'); notice.className = 'change-update';
+        const heading = document.createElement('strong'); heading.textContent = 'Possibly removed · awaiting confirmation';
+        notice.append(heading);
+        const explanation = document.createElement('p'); explanation.className = 'change-empty';
+        explanation.textContent = 'These events were missing from the latest downloaded PlayAndPatch calendar feed. They are not confirmed as removed yet. If an event is still missing on the next successful refresh (about eight hours later), it will be marked Removed. If it returns to the feed, this warning disappears.';
+        notice.append(explanation);
+        pending.forEach(entry => addChangeItem(notice,'pending',entry.event?.title,[
+          formatChangeEventDate(entry.event)
+        ], entry.event?.url));
+        content.append(notice);
       }
       history.forEach(update => {
         const section = document.createElement('section'); section.className = 'change-update';
