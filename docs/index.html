@@ -501,23 +501,23 @@
       const checked = document.createElement('p'); checked.className = 'change-empty';
       checked.textContent = 'Last checked: ' + lastChecked + (data.baselineAvailable ? '' : ' · Initial comparison baseline established');
       content.append(checked);
-      if (!history.length) {
-        const empty = document.createElement('p'); empty.className = 'change-empty';
-        empty.textContent = data.baselineAvailable ? 'No event changes have been detected yet.' : 'Change tracking starts with the next successful refresh.';
-        content.append(empty); return;
-      }
+      const explanation = document.createElement('p'); explanation.className = 'change-empty';
+      explanation.textContent = 'What “Possibly removed” means: an event was missing from one downloaded PlayAndPatch calendar feed, but that alone is not enough to confirm it was deleted. It will only be marked “Removed” if it is still missing in the next successful refresh (normally about eight hours later). If it reappears in the feed, the warning is cleared. This helps avoid false removals when the feed temporarily omits an event that is still visible on the original calendar.';
+      content.append(explanation);
       const pending = Array.isArray(data.pendingRemovals) ? data.pendingRemovals : [];
       if (pending.length) {
         const notice = document.createElement('section'); notice.className = 'change-update';
         const heading = document.createElement('strong'); heading.textContent = 'Possibly removed · awaiting confirmation';
         notice.append(heading);
-        const explanation = document.createElement('p'); explanation.className = 'change-empty';
-        explanation.textContent = 'These events were missing from the latest downloaded PlayAndPatch calendar feed. They are not confirmed as removed yet. If an event is still missing on the next successful refresh (about eight hours later), it will be marked Removed. If it returns to the feed, this warning disappears.';
-        notice.append(explanation);
         pending.forEach(entry => addChangeItem(notice,'pending',entry.event?.title,[
           formatChangeEventDate(entry.event)
         ], entry.event?.url));
         content.append(notice);
+      }
+      if (!history.length) {
+        const empty = document.createElement('p'); empty.className = 'change-empty';
+        empty.textContent = data.baselineAvailable ? 'No confirmed event changes have been detected yet.' : 'Change tracking starts with the next successful refresh.';
+        content.append(empty); return;
       }
       history.forEach(update => {
         const section = document.createElement('section'); section.className = 'change-update';
