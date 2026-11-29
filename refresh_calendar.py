@@ -207,18 +207,14 @@ def write_change_history(previous_events, current_events, previous_history):
     new_by_id = {event["id"]: event for event in current_events}
     added = [{"event": new_by_id[key]} for key in sorted(new_by_id.keys() - old_by_id.keys())]
     # A first absence is only a warning. A second consecutive absence confirms removal.
-    missing_ids = old_by_id.keys() - new_by_id.keys()
+    missing_ids = (old_by_id.keys() | pending_before.keys()) - new_by_id.keys()
     pending = []
     removed = []
     for key in sorted(missing_ids):
-        event = old_by_id[key]
+        event = old_by_id.get(key) or pending_before[key]
         if key in pending_before:
             removed.append({"event": event})
         else:
-            pending.append({"event": event})
-    # Keep pending events only while they remain absent; reappearing events cancel the warning.
-    for key, event in pending_before.items():
-        if key not in new_by_id and key not in old_by_id:
             pending.append({"event": event})
 
     modified = []
