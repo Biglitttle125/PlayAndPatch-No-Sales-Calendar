@@ -91,6 +91,34 @@ class EventChangeDetectionTests(unittest.TestCase):
         self.assertEqual(changes["modified"][0]["event"]["id"], "changed")
         self.assertEqual(changes["modified"][0]["changes"][0]["field"], "Title")
 
+
+    def test_first_missing_refresh_is_possibly_removed_not_removed(self):
+        old = self.sample("phantom")
+        result = refresh.write_change_history([old], [], None)
+        self.assertEqual(result["pendingRemovals"], [{"event": old}])
+        self.assertEqual(result["history"], [])
+
+    def test_second_consecutive_missing_refresh_confirms_removal(self):
+        old = self.sample("phantom")
+        first = refresh.write_change_history([old], [], None)
+        second = refresh.write_change_history([], [], first)
+        self.assertEqual(second["pendingRemovals"], [])
+        self.assertEqual(second["history"][0]["counts"]["removed"], 1)
+        self.assertEqual(second["history"][0]["removed"][0]["event"]["id"], "phantom")
+
+    def test_reappearing_event_cancels_pending_removal(self):
+        old = self.sample("phantom")
+        first = refresh.write_change_history([old], [], None)
+        returned = refresh.write_change_history([], [old], first)
+        self.assertEqual(returned["pendingRemovals"], [])
+        self.assertEqual(returned["history"], [])
+
+    def test_pending_removal_survives_another_absent_refresh(self):
+        old = self.sample("phantom")
+        first = refresh.write_change_history([old], [], None)
+        second = refresh.write_change_history([], [], first)
+        self.assertEqual(second["history"][0]["counts"]["removed"], 1)
+
     def test_preserves_history_when_next_refresh_has_no_changes(self):
         old = self.sample("same")
         history = {"history": [{"updatedAt": "2026-11-27T00:00:00Z", "counts": {
