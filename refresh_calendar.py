@@ -188,24 +188,64 @@ def event_changes(previous, current):
 
 
 def write_change_history(previous_events, current_events, previous_history):
-    """Keep the latest ten update summaries, including across refreshes with no changes."""
+    """Confirm removals only after an event is absent in two consecutive refreshes."""
     now = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-    history = list((previous_history or {}).get("history", []))
-    changes = event_changes(previous_events, current_events) if previous_events is not None else {
-        "added": [], "modified": [], "removed": []
+    previous_history = previous_history or {}
+    history = list(previous_history.get("history", []))
+    pending_before = {
+        item["event"]["id"]: item["event"]
+        for item in previous_history.get("pendingRemovals", [])
+        if isinstance(item, dict) and isinstance(item.get("event"), dict) and item["event"].get("id")
     }
-    total = sum(len(changes[key]) for key in ("added", "modified", "removed"))
-    if total:
+    if previous_events is None:
+        return {
+            "lastCheckedAt": now, "baselineAvailable": False,
+            "pendingRemovals": [], "history": history[:CHANGE_HISTORY_LIMIT],
+        }
+
+    old_by_id = {event["id"]: event for event in previous_events}
+    new_by_id = {event["id"]: event for event in current_events}
+    added = [{"event": new_by_id[key]} for key in sorted(new_by_id.keys() - old_by_id.keys())]
+    # A first absence is only a warning. A second consecutive absence confirms removal.
+    missing_ids = old_by_id.keys() - new_by_id.keys()
+    pending = []
+    removed = []
+    for key in sorted(missing_ids):
+        event = old_by_id[key]
+        if key in pending_before:
+            removed.append({"event": event})
+        else:
+            pending.append({"event": event})
+    # Keep pending events only while they remain absent; reappearing events cancel the warning.
+    for key, event in pending_before.items():
+        if key not in new_by_id and key not in old_by_id:
+            pending.append({"event": event})
+
+    modified = []
+    fields = [
+        ("title", "Title"), ("start", "Start"), ("end", "End"),
+        ("allDay", "All-day setting"), ("categories", "Categories"),
+        ("description", "Description"), ("url", "Event link"),
+    ]
+    for key in sorted(old_by_id.keys() & new_by_id.keys()):
+        old_event, new_event = old_by_id[key], new_by_id[key]
+        differences = [
+            {"field": label, "old": old_event.get(field), "new": new_event.get(field)}
+            for field, label in fields if old_event.get(field) != new_event.get(field)
+        ]
+        if differences:
+            modified.append({"event": new_event, "changes": differences})
+
+    changes = {"added": added, "modified": modified, "removed": removed}
+    if any(changes.values()):
         history.insert(0, {
             "updatedAt": now,
             "counts": {key: len(changes[key]) for key in ("added", "modified", "removed")},
             **changes,
         })
-    history = history[:CHANGE_HISTORY_LIMIT]
     return {
-        "lastCheckedAt": now,
-        "baselineAvailable": previous_events is not None,
-        "history": history,
+        "lastCheckedAt": now, "baselineAvailable": True,
+        "pendingRemovals": pending, "history": history[:CHANGE_HISTORY_LIMIT],
     }
 
 
