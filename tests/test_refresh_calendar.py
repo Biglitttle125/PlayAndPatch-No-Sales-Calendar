@@ -87,8 +87,10 @@ class EventChangeDetectionTests(unittest.TestCase):
         ]
         changes = refresh.event_changes(previous, current)
         self.assertEqual([item["event"]["id"] for item in changes["added"]], ["added"])
-        self.assertEqual([item["event"]["id"] for item in changes["removed"]], ["removed"])
+        self.assertEqual(changes["removed"], [])
         self.assertEqual(changes["modified"][0]["event"]["id"], "changed")
+        history = refresh.write_change_history(previous, current, None)
+        self.assertEqual([item["event"]["id"] for item in history["pendingRemovals"]], ["removed"])
         self.assertEqual(changes["modified"][0]["changes"][0]["field"], "Title")
 
 
