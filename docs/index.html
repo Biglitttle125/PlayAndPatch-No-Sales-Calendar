@@ -480,7 +480,7 @@
       const item = document.createElement('div'); item.className = 'change-item';
       const heading = document.createElement('div'); heading.className = 'change-item-title';
       const marker = document.createElement('span'); marker.className = 'change-kind ' + kind;
-      marker.textContent = kind === 'added' ? 'NEW' : kind === 'modified' ? 'CHANGED' : kind === 'pending' ? 'POSSIBLY REMOVED' : 'REMOVED';
+      marker.textContent = kind === 'added' ? 'NEW' : kind === 'modified' ? 'CHANGED' : kind === 'pending' ? 'POSSIBLY MISSING FROM FEED' : 'REMOVED FROM FEED';
       const safeUrl = safeHttpUrl(url);
       const name = document.createElement(safeUrl ? 'a' : 'span');
       name.textContent = title || 'Untitled event';
@@ -507,12 +507,12 @@
       if (pending.length) {
         const notice = document.createElement('section'); notice.className = 'change-update';
         const heading = document.createElement('div'); heading.className = 'pending-heading';
-        const headingText = document.createElement('strong'); headingText.textContent = 'Possibly removed · awaiting confirmation';
+        const headingText = document.createElement('strong'); headingText.textContent = 'Possibly missing from feed · awaiting confirmation';
         const info = document.createElement('span');
         info.className = 'sale-info change-info'; info.textContent = 'i';
         info.tabIndex = 0; info.setAttribute('role','note');
         info.setAttribute('aria-label','What Possibly removed means');
-        info.dataset.tooltip = 'Missing from one feed refresh does not confirm deletion. If the event is still missing after the next successful refresh (normally about eight hours later), it will be marked Removed. If it reappears, the warning is cleared. It may still be visible on the original PlayAndPatch calendar.';
+        info.dataset.tooltip = 'Missing from one feed refresh does not confirm deletion. If the event is still missing after the next successful refresh (normally about eight hours later), it will be marked Removed from feed. If it reappears, the warning is cleared. It may still be visible on the original PlayAndPatch calendar.';
         heading.append(headingText,info);
         notice.append(heading);
         pending.forEach(entry => addChangeItem(notice,'pending',entry.event?.title,[
@@ -530,7 +530,7 @@
         const head = document.createElement('div'); head.className = 'change-update-head';
         const date = document.createElement('span'); date.textContent = new Date(update.updatedAt).toLocaleString();
         const counts = document.createElement('span'); counts.className = 'change-counts';
-        [['added','New'],['modified','Changed'],['removed','Removed']].forEach(([key,label]) => {
+        [['added','New'],['modified','Changed'],['removed','Removed from feed']].forEach(([key,label]) => {
           const count = Number(update.counts?.[key] || 0);
           if (!count) return;
           const badge = document.createElement('span'); badge.className = 'change-count ' + key;
