@@ -29,6 +29,8 @@
     .sale-info { position:relative; display:inline-grid; place-items:center; width:16px; height:16px; margin-left:auto; flex:0 0 auto; border:1px solid #8290ad; border-radius:50%; color:#cbd5e1; font-size:.7rem; font-weight:700; cursor:help; }
     .sale-info::after { content:attr(data-tooltip); position:absolute; z-index:8; right:-4px; bottom:calc(100% + 9px); width:230px; padding:10px 12px; border:1px solid #394765; border-radius:8px; background:#060b15; color:#e5eaf5; font-size:.8rem; font-weight:400; line-height:1.45; box-shadow:0 8px 24px #0008; opacity:0; visibility:hidden; pointer-events:none; }
     .sale-info:hover::after,.sale-info:focus::after { opacity:1; visibility:visible; }
+    .change-info::after { width:290px; }
+    .pending-heading { display:flex; align-items:center; gap:8px; }
     .output { margin-top:22px; padding:15px; border:1px solid #344363; border-radius:12px; background:#0b1323; }
     .output strong { display:block; margin-bottom:9px; font-size:.9rem; }
     code { display:block; overflow-wrap:anywhere; padding:11px; border-radius:8px; background:#060b15; color:#c7d2fe; font-size:.78rem; line-height:1.5; }
@@ -501,13 +503,17 @@
       const checked = document.createElement('p'); checked.className = 'change-empty';
       checked.textContent = 'Last checked: ' + lastChecked + (data.baselineAvailable ? '' : ' · Initial comparison baseline established');
       content.append(checked);
-      const explanation = document.createElement('p'); explanation.className = 'change-empty';
-      explanation.textContent = 'What “Possibly removed” means: an event was missing from one downloaded PlayAndPatch calendar feed, but that alone is not enough to confirm it was deleted. It will only be marked “Removed” if it is still missing in the next successful refresh (normally about eight hours later). If it reappears in the feed, the warning is cleared. This helps avoid false removals when the feed temporarily omits an event that is still visible on the original calendar.';
-      content.append(explanation);
       const pending = Array.isArray(data.pendingRemovals) ? data.pendingRemovals : [];
       if (pending.length) {
         const notice = document.createElement('section'); notice.className = 'change-update';
-        const heading = document.createElement('strong'); heading.textContent = 'Possibly removed · awaiting confirmation';
+        const heading = document.createElement('div'); heading.className = 'pending-heading';
+        const headingText = document.createElement('strong'); headingText.textContent = 'Possibly removed · awaiting confirmation';
+        const info = document.createElement('span');
+        info.className = 'sale-info change-info'; info.textContent = 'i';
+        info.tabIndex = 0; info.setAttribute('role','note');
+        info.setAttribute('aria-label','What Possibly removed means');
+        info.dataset.tooltip = 'Missing from one feed refresh does not confirm deletion. If the event is still missing after the next successful refresh (normally about eight hours later), it will be marked Removed. If it reappears, the warning is cleared. It may still be visible on the original PlayAndPatch calendar.';
+        heading.append(headingText,info);
         notice.append(heading);
         pending.forEach(entry => addChangeItem(notice,'pending',entry.event?.title,[
           formatChangeEventDate(entry.event)
