@@ -167,7 +167,7 @@ def event_changes(previous, current):
     """Compare event snapshots by UID and report additions, removals and field changes."""
     old_by_id = {event["id"]: event for event in previous or []}
     new_by_id = {event["id"]: event for event in current}
-    added = [{"event": new_by_id[key]} for key in sorted(new_by_id.keys() - old_by_id.keys() - pending_before.keys())]
+    added = [{"event": new_by_id[key]} for key in sorted(new_by_id.keys() - old_by_id.keys())]
     removed = [{"event": old_by_id[key]} for key in sorted(old_by_id.keys() - new_by_id.keys())]
     fields = [
         ("title", "Title"), ("start", "Start"), ("end", "End"),
@@ -205,7 +205,7 @@ def write_change_history(previous_events, current_events, previous_history):
 
     old_by_id = {event["id"]: event for event in previous_events}
     new_by_id = {event["id"]: event for event in current_events}
-    added = [{"event": new_by_id[key]} for key in sorted(new_by_id.keys() - old_by_id.keys())]
+    added = [{"event": new_by_id[key]} for key in sorted(new_by_id.keys() - old_by_id.keys() - pending_before.keys())]
     # A first absence is only a warning. A second consecutive absence confirms removal.
     missing_ids = (old_by_id.keys() | pending_before.keys()) - new_by_id.keys()
     pending = []
