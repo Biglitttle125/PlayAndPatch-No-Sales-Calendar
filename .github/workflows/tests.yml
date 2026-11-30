@@ -1,0 +1,60 @@
+name: Code quality checks
+
+on:
+  push:
+    branches:
+      - "maintenance/**"
+    paths:
+      - "refresh_calendar.py"
+      - "requirements.txt"
+      - "tests/**"
+      - "docs/index.html"
+      - ".github/workflows/tests.yml"
+  pull_request:
+    paths:
+      - "refresh_calendar.py"
+      - "requirements.txt"
+      - "tests/**"
+      - "docs/index.html"
+      - ".github/workflows/tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Run Python regression tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Check landing-page JavaScript syntax
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+
+          html = Path("docs/index.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.DOTALL | re.IGNORECASE)
+          if not scripts:
+              raise SystemExit("No inline JavaScript block found in docs/index.html")
+          Path("/tmp/calendar-inline.js").write_text(scripts[-1], encoding="utf-8")
+          PY
+          node --check /tmp/calendar-inline.js
