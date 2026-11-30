@@ -19,10 +19,15 @@
     .original-link { display:inline-block; margin:0 0 18px; color:#a5b4fc; font-size:.92rem; }
     .original-info { margin:0 0 18px 7px; vertical-align:middle; }
     .original-info::after { width:290px; }
-    .section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:22px 0 12px; }
     h2 { margin:0; font-size:1.02rem; }
     .section-title { display:flex; align-items:center; gap:8px; }
     .category-title-icon { width:18px; height:18px; flex:0 0 auto; color:#a5b4fc; }
+    .category-panel { margin-top:22px; border:1px solid #344363; border-radius:12px; background:#0b1323; overflow:hidden; }
+    .category-panel summary { display:flex; align-items:center; gap:10px; padding:14px 15px; color:#e5eaf5; font-size:.9rem; font-weight:650; cursor:pointer; list-style:none; }
+    .category-panel summary::-webkit-details-marker { display:none; }
+    .category-panel summary:hover { background:#111c30; }
+    .category-content { padding:0 15px 15px; }
+    .category-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
     .actions,.output-actions { display:flex; flex-wrap:wrap; gap:8px; }
     button,.feed-link { border:1px solid #394765; border-radius:8px; background:#1b2740; color:#dbeafe; padding:8px 11px; font:inherit; font-size:.84rem; cursor:pointer; text-decoration:none; }
     button:hover,.feed-link:hover { background:#273653; }
@@ -127,15 +132,16 @@
       <p class="intro">Choose which event categories you want in your calendar.</p>
       <a class="original-link" href="https://playandpatch.com/calendar" target="_blank" rel="noopener noreferrer">Visit the original PlayAndPatch calendar ↗</a><span class="sale-info original-info" tabindex="0" role="note" aria-label="About differences between the original calendar and its ICS feed" data-tooltip="The original website and its downloadable ICS feed show different events. These differences come from PlayAndPatch, so we can’t correct them here.">i</span>
 
-      <div class="section-head">
-        <h2 class="section-title"><svg class="category-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#121a2d"/><circle cx="16" cy="12" r="2" fill="#121a2d"/><circle cx="10" cy="18" r="2" fill="#121a2d"/></svg><span>Choose categories</span></h2>
-        <div class="actions">
-          <button type="button" id="selectAll">Select all</button>
-          <button type="button" id="clearAll">Clear</button>
-        </div>
-      </div>
-
-      <div class="categories" id="categories">
+      <details class="category-panel" id="categoryPanel">
+        <summary>
+          <h2 class="section-title"><svg class="category-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#121a2d"/><circle cx="16" cy="12" r="2" fill="#121a2d"/><circle cx="10" cy="18" r="2" fill="#121a2d"/></svg><span>Choose categories</span></h2>
+        </summary>
+        <div class="category-content">
+          <div class="category-actions">
+            <button type="button" id="selectAll">Select all</button>
+            <button type="button" id="clearAll">Clear</button>
+          </div>
+          <div class="categories" id="categories">
         <label class="category-label"><input type="checkbox" value="releases" checked> Game releases</label>
         <label class="category-label"><input type="checkbox" value="showcase" checked> Showcase</label>
         <label class="category-label"><input type="checkbox" value="festival" checked> Festival</label>
@@ -144,7 +150,9 @@
         <label class="category-label"><input type="checkbox" value="esports" checked> Esports</label>
         <label class="category-label"><input type="checkbox" value="update" checked> Update</label>
         <label class="category-label sale-label"><input type="checkbox" value="sale"> Sale <span class="sale-info" tabindex="0" role="note" aria-label="Why Sale is off by default" data-tooltip="Sale events can make the calendar look cluttered, so this category is off by default. You can still turn it on whenever you want.">i</span></label>
-      </div>
+          </div>
+        </div>
+      </details>
 
       <div class="output" aria-live="polite">
         <strong class="output-title">Your calendar subscription URL <span class="sale-info" tabindex="0" role="note" aria-label="About your calendar subscription URL" data-tooltip="Subscribe to this URL in Google Calendar, Outlook, or Apple Calendar to receive updates. Every category combination has its own permanent feed, refreshed automatically every eight hours. Changing your selection gives you a different subscription URL.">i</span></strong>
