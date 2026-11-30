@@ -78,6 +78,8 @@
     .change-update { padding-top:12px; border-top:1px solid #263550; }
     .change-update:first-child { border-top:0; padding-top:0; }
     .change-update-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; color:#9daecc; font-size:.76rem; margin-bottom:9px; }
+    .change-update-date { display:inline-flex; align-items:center; gap:6px; }
+    .change-history-info { margin-left:0; }
     .change-counts { display:flex; flex-wrap:wrap; gap:6px; }
     .change-count { padding:3px 7px; border-radius:6px; background:#1b2740; font-size:.72rem; }
     .change-count.added { color:#86efac; }
@@ -605,7 +607,13 @@
       history.forEach(update => {
         const section = document.createElement('section'); section.className = 'change-update';
         const head = document.createElement('div'); head.className = 'change-update-head';
-        const date = document.createElement('span'); date.textContent = new Date(update.updatedAt).toLocaleString();
+        const date = document.createElement('span'); date.className = 'change-update-date';
+        date.append(document.createTextNode(new Date(update.updatedAt).toLocaleString()));
+        const info = document.createElement('span'); info.className = 'sale-info change-history-info';
+        info.textContent = 'i'; info.tabIndex = 0; info.setAttribute('role','note');
+        info.setAttribute('aria-label','About this change timestamp');
+        info.dataset.tooltip = 'When these event changes were detected. It only updates when changes are found.';
+        date.append(info);
         const counts = document.createElement('span'); counts.className = 'change-counts';
         [['added','New'],['modified','Changed'],['removed','Removed from feed']].forEach(([key,label]) => {
           const count = Number(update.counts?.[key] || 0);
