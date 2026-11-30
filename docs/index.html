@@ -65,9 +65,11 @@
     .change-panel summary { transition:background-color .18s ease; }
     .change-panel summary:hover { background:#111c30; }
     .change-panel summary:focus-visible { outline:2px solid #818cf8; outline-offset:-3px; }
-    .change-checked { display:flex; align-items:flex-start; gap:7px; }
-    .change-checked-text { display:flex; flex-direction:column; gap:2px; }
-    .change-detected { margin-top:7px; margin-left:21px; }
+    .change-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-bottom:4px; }
+    .change-checked { display:flex; align-items:flex-start; gap:7px; margin:0; min-width:0; }
+    .change-checked-text { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .change-detected { margin:0; }
+    @media (max-width:520px) { .change-meta { grid-template-columns:1fr; gap:10px; } }
     .change-checked-icon { width:14px; height:14px; flex:0 0 auto; color:#8b9ec2; }
     .history-icon { width:21px; height:21px; flex:0 0 auto; color:#8b75ff; }
     .change-event-icon,.change-date-icon { width:17px; height:17px; flex:0 0 auto; color:#9daecc; }
@@ -582,7 +584,8 @@
       const summaryText = document.createElement('span');
       summaryText.textContent = 'Changes since last update' + (total ? ' · ' + total + ' recorded' : ' · No changes');
       summary.append(summaryText);
-      const checked = document.createElement('p'); checked.className = 'change-empty change-checked';
+      const meta = document.createElement('div'); meta.className = 'change-meta';
+      const checked = document.createElement('div'); checked.className = 'change-empty change-checked';
       checked.append(makeChangeIcon('clock','change-checked-icon'));
       const checkedText = document.createElement('span'); checkedText.className = 'change-checked-text';
       const checkedLabel = document.createElement('span'); checkedLabel.textContent = 'Last checked:';
@@ -590,7 +593,8 @@
       checkedDate.textContent = lastChecked + (data.baselineAvailable ? '' : ' · Initial comparison baseline established');
       checkedText.append(checkedLabel,checkedDate);
       checked.append(checkedText);
-      content.append(checked);
+      meta.append(checked);
+      content.append(meta);
       const pending = Array.isArray(data.pendingRemovals) ? data.pendingRemovals : [];
       if (pending.length) {
         const notice = document.createElement('section'); notice.className = 'change-update';
@@ -613,11 +617,11 @@
         const detected = document.createElement('p'); detected.className = 'change-empty change-checked change-detected';
         detected.append(makeChangeIcon('clock','change-checked-icon'));
         const detectedText = document.createElement('span'); detectedText.className = 'change-checked-text';
-        const detectedLabel = document.createElement('span'); detectedLabel.textContent = 'Latest event changes detected:';
+        const detectedLabel = document.createElement('span'); detectedLabel.textContent = 'Last event change:';
         const detectedDate = document.createElement('span'); detectedDate.textContent = new Date(latestChange.updatedAt).toLocaleString();
         detectedText.append(detectedLabel,detectedDate);
         detected.append(detectedText);
-        content.insertBefore(detected, content.children[1] || null);
+        meta.append(detected);
       }
       history.forEach((update, index) => {
         const section = document.createElement('section'); section.className = 'change-update';
