@@ -65,9 +65,9 @@
     .change-panel summary { transition:background-color .18s ease; }
     .change-panel summary:hover { background:#111c30; }
     .change-panel summary:focus-visible { outline:2px solid #818cf8; outline-offset:-3px; }
-    .change-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-bottom:4px; }
-    .change-checked { display:flex; align-items:flex-start; gap:7px; margin:0; min-width:0; }
-    .change-checked-text { display:flex; flex-direction:column; gap:3px; min-width:0; }
+    .change-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:0 0 4px; }
+    .change-checked { display:block; margin:0; min-width:0; text-align:left; }
+    .change-checked-text { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; }
     .change-detected { margin:0; }
     @media (max-width:520px) { .change-meta { grid-template-columns:1fr; gap:10px; } }
     .change-checked-icon { width:14px; height:14px; flex:0 0 auto; color:#8b9ec2; }
@@ -586,7 +586,6 @@
       summary.append(summaryText);
       const meta = document.createElement('div'); meta.className = 'change-meta';
       const checked = document.createElement('div'); checked.className = 'change-empty change-checked';
-      checked.append(makeChangeIcon('clock','change-checked-icon'));
       const checkedText = document.createElement('span'); checkedText.className = 'change-checked-text';
       const checkedLabel = document.createElement('span'); checkedLabel.textContent = 'Last checked:';
       const checkedDate = document.createElement('span');
@@ -614,8 +613,7 @@
       }
       const latestChange = history[0];
       if (latestChange?.updatedAt) {
-        const detected = document.createElement('p'); detected.className = 'change-empty change-checked change-detected';
-        detected.append(makeChangeIcon('clock','change-checked-icon'));
+        const detected = document.createElement('div'); detected.className = 'change-empty change-checked change-detected';
         const detectedText = document.createElement('span'); detectedText.className = 'change-checked-text';
         const detectedLabel = document.createElement('span'); detectedLabel.textContent = 'Last event change:';
         const detectedDate = document.createElement('span'); detectedDate.textContent = new Date(latestChange.updatedAt).toLocaleString();
