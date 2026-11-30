@@ -5,7 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -61,7 +61,8 @@ def should_include_event(event, selected_keys):
     names = {name.strip().casefold() for name in category_names(event)}
     has_sale = bool(names & {"sale", "sales"})
     non_sale_keys = {key for key, _label, _aliases in CATEGORY_OPTIONS if key != "sale"}
-    include_uncategorized = selected == non_sale_keys
+    # Keep uncategorized events in the default feed, even when Sale is also enabled.
+    include_uncategorized = non_sale_keys.issubset(selected)
 
     # Sale/Sales events are excluded unless Sale is selected, even when
     # they also carry another selected category.
@@ -110,6 +111,25 @@ def event_json_value(value):
     return value.isoformat()
 
 
+def event_end_value(event, start_obj, all_day):
+    """Resolve an event end using DTEND, DURATION, or the iCalendar default."""
+    explicit_end = event.get("DTEND")
+    if explicit_end is not None:
+        return event_json_value(explicit_end)
+
+    duration_property = event.get("DURATION")
+    if duration_property is not None:
+        duration = getattr(duration_property, "dt", duration_property)
+        try:
+            return (start_obj + duration).isoformat()
+        except (TypeError, ValueError):
+            pass
+
+    # RFC 5545: DATE DTSTART without an end lasts one day; DATE-TIME
+    # DTSTART without an end has zero duration.
+    return (start_obj + timedelta(days=1)).isoformat() if all_day else start_obj.isoformat()
+
+
 def build_calendar_data(events):
     """Convert source events into the JSON format used by the landing page."""
     category_map = {
@@ -126,13 +146,11 @@ def build_calendar_data(events):
     output = []
     for event in events:
         start_value = event_json_value(event.get("DTSTART"))
-        end_value = event_json_value(event.get("DTEND"))
         if not start_value:
             continue
         start_obj = event.get("DTSTART").dt
-        all_day = not hasattr(start_obj, "hour")
-        if not end_value:
-            end_value = start_value
+        all_day = isinstance(start_obj, date) and not isinstance(start_obj, datetime)
+        end_value = event_end_value(event, start_obj, all_day)
         names = [name.casefold() for name in category_names(event)]
         categories = sorted({category_map[name] for name in names if name in category_map})
         url_value = safe_event_url(event.get("URL"))
@@ -163,27 +181,33 @@ def fetch_published_json(filename):
     return response.json()
 
 
+CHANGE_FIELDS = (
+    ("title", "Title"), ("start", "Start"), ("end", "End"),
+    ("allDay", "All-day setting"), ("categories", "Categories"),
+    ("description", "Description"), ("url", "Event link"),
+)
+
+
+def changed_fields(old_event, new_event):
+    """Return the user-facing field differences between two event snapshots."""
+    return [
+        {"field": label, "old": old_event.get(field), "new": new_event.get(field)}
+        for field, label in CHANGE_FIELDS
+        if old_event.get(field) != new_event.get(field)
+    ]
+
+
 def event_changes(previous, current):
     """Compare event snapshots by UID and report additions, removals and field changes."""
     old_by_id = {event["id"]: event for event in previous or []}
     new_by_id = {event["id"]: event for event in current}
     added = [{"event": new_by_id[key]} for key in sorted(new_by_id.keys() - old_by_id.keys())]
     removed = [{"event": old_by_id[key]} for key in sorted(old_by_id.keys() - new_by_id.keys())]
-    fields = [
-        ("title", "Title"), ("start", "Start"), ("end", "End"),
-        ("allDay", "All-day setting"), ("categories", "Categories"),
-        ("description", "Description"), ("url", "Event link"),
-    ]
     modified = []
     for key in sorted(old_by_id.keys() & new_by_id.keys()):
-        old_event, new_event = old_by_id[key], new_by_id[key]
-        differences = [
-            {"field": label, "old": old_event.get(field), "new": new_event.get(field)}
-            for field, label in fields
-            if old_event.get(field) != new_event.get(field)
-        ]
+        differences = changed_fields(old_by_id[key], new_by_id[key])
         if differences:
-            modified.append({"event": new_event, "changes": differences})
+            modified.append({"event": new_by_id[key], "changes": differences})
     return {"added": added, "modified": modified, "removed": removed}
 
 
@@ -218,17 +242,9 @@ def write_change_history(previous_events, current_events, previous_history):
             pending.append({"event": event})
 
     modified = []
-    fields = [
-        ("title", "Title"), ("start", "Start"), ("end", "End"),
-        ("allDay", "All-day setting"), ("categories", "Categories"),
-        ("description", "Description"), ("url", "Event link"),
-    ]
     for key in sorted(old_by_id.keys() & new_by_id.keys()):
         old_event, new_event = old_by_id[key], new_by_id[key]
-        differences = [
-            {"field": label, "old": old_event.get(field), "new": new_event.get(field)}
-            for field, label in fields if old_event.get(field) != new_event.get(field)
-        ]
+        differences = changed_fields(old_event, new_event)
         if differences:
             modified.append({"event": new_event, "changes": differences})
 
@@ -266,6 +282,27 @@ def write_calendar_data(events):
         print("Detected changes in this refresh: " + str(sum(latest["counts"].values()) if latest else 0))
 
 
+def validate_source_categories(events):
+    """Ensure every configured category (including aliases) exists in the source."""
+    categories_seen = {
+        category.strip().casefold()
+        for event in events
+        for category in category_names(event)
+    }
+    if not categories_seen:
+        raise RuntimeError("No CATEGORIES metadata was found; refusing to publish category feeds.")
+
+    missing = [
+        key for key, _label, aliases in CATEGORY_OPTIONS
+        if not (aliases & categories_seen)
+    ]
+    if missing:
+        raise RuntimeError(
+            "Expected categories missing from source feed: " + ", ".join(missing)
+        )
+    return categories_seen
+
+
 def main():
     response = requests.get(
         SOURCE_URL, timeout=45,
@@ -278,28 +315,12 @@ def main():
 
     calendar = Calendar.from_ical(payload)
     events = [item for item in calendar.subcomponents if item.name == "VEVENT"]
-    write_calendar_data(events)
     if not events:
         raise RuntimeError("The source calendar contains no VEVENT entries.")
 
-    categories_seen = set()
-    for event in events:
-        categories_seen.update(category.strip().casefold() for category in category_names(event))
-
-    if not categories_seen:
-        raise RuntimeError("No CATEGORIES metadata was found; refusing to publish category feeds.")
-
-    expected = set().union(*(aliases for _, _, aliases in CATEGORY_OPTIONS))
-    missing = expected - categories_seen
-    # PlayAndPatch currently labels the category "Sale" (singular).
-    # Accept that as satisfying the optional Sale checkbox; "Sales" is
-    # retained only as a compatibility alias for feeds that use that spelling.
-    if "sale" in categories_seen:
-        missing.discard("sales")
-    if missing:
-        raise RuntimeError(
-            "Expected categories missing from source feed: " + ", ".join(sorted(missing))
-        )
+    # Validate before writing any published JSON or feed files.
+    categories_seen = validate_source_categories(events)
+    write_calendar_data(events)
 
     # Pre-generate every non-empty combination of all eight categories (255 feeds).
     generated = 0
