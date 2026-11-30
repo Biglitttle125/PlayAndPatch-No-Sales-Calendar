@@ -62,6 +62,11 @@
     .change-panel { margin-top:16px; border:1px solid #344363; border-radius:12px; background:#0b1323; overflow:hidden; }
     .change-panel summary { display:flex; align-items:center; gap:10px; padding:14px 15px; color:#e5eaf5; font-size:.9rem; font-weight:650; cursor:pointer; list-style:none; }
     .change-panel summary::-webkit-details-marker { display:none; }
+    .change-panel summary { transition:background-color .18s ease; }
+    .change-panel summary:hover { background:#111c30; }
+    .change-panel summary:focus-visible { outline:2px solid #818cf8; outline-offset:-3px; }
+    .change-checked { display:flex; align-items:center; gap:7px; }
+    .change-checked-icon { width:14px; height:14px; flex:0 0 auto; color:#8b9ec2; }
     .history-icon { width:21px; height:21px; flex:0 0 auto; color:#8b75ff; }
     .change-event-icon,.change-date-icon { width:17px; height:17px; flex:0 0 auto; color:#9daecc; }
     .change-date { display:flex; align-items:center; gap:7px; margin:5px 0 0; color:#aebbd4; font-size:.76rem; line-height:1.5; }
@@ -574,8 +579,11 @@
       const summaryText = document.createElement('span');
       summaryText.textContent = 'Changes since last update' + (total ? ' · ' + total + ' recorded' : ' · No changes');
       summary.append(summaryText);
-      const checked = document.createElement('p'); checked.className = 'change-empty';
-      checked.textContent = 'Last checked: ' + lastChecked + (data.baselineAvailable ? '' : ' · Initial comparison baseline established');
+      const checked = document.createElement('p'); checked.className = 'change-empty change-checked';
+      checked.append(makeChangeIcon('clock','change-checked-icon'));
+      const checkedText = document.createElement('span');
+      checkedText.textContent = 'Last checked: ' + lastChecked + (data.baselineAvailable ? '' : ' · Initial comparison baseline established');
+      checked.append(checkedText);
       content.append(checked);
       const pending = Array.isArray(data.pendingRemovals) ? data.pendingRemovals : [];
       if (pending.length) {
