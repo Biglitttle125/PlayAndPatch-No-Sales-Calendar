@@ -65,7 +65,25 @@
     .change-panel summary { transition:background-color .18s ease; }
     .change-panel summary:hover { background:#111c30; }
     .change-panel summary:focus-visible { outline:2px solid #818cf8; outline-offset:-3px; }
-    .change-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:0 0 4px; }
+    .change-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 18px; margin:0 0 4px; }
+    .change-meta-item { min-width:0; display:flex; flex-direction:column; gap:4px; color:#9daecc; font-size:.78rem; }
+    .change-meta-item strong { color:#e5eaf5; font-size:.82rem; font-weight:650; }
+    .refresh-success { display:inline-flex; align-items:center; gap:6px; color:#86efac !important; }
+    .refresh-success::before { content:""; width:7px; height:7px; border-radius:50%; background:#4ade80; box-shadow:0 0 0 3px #4ade8020; }
+    .change-summary-breakdown { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 2px; }
+    .event-badges { display:flex; flex-wrap:wrap; gap:7px; margin:12px 0; }
+    .event-badge { display:inline-flex; align-items:center; padding:5px 9px; border:1px solid #394765; border-radius:999px; background:#1b2740; color:#dbeafe; font-size:.76rem; font-weight:650; }
+    .event-badge.status-upcoming { border-color:#355e9c; background:#142b49; color:#bfdbfe; }
+    .event-badge.status-live { border-color:#276749; background:#123526; color:#86efac; }
+    .event-badge.status-past { border-color:#475569; background:#1e293b; color:#cbd5e1; }
+    .about-panel { margin-top:16px; border:1px solid #344363; border-radius:12px; background:#0b1323; overflow:hidden; }
+    .about-panel summary { padding:14px 15px; color:#e5eaf5; font-size:.9rem; font-weight:650; cursor:pointer; list-style:none; }
+    .about-panel summary::-webkit-details-marker { display:none; }
+    .about-panel summary:hover { background:#111c30; }
+    .about-content { padding:0 15px 15px; }
+    .about-content p { margin:0 0 10px; font-size:.82rem; }
+    .about-content p:last-child { margin-bottom:0; }
+    .about-content strong { color:#e5eaf5; }
     .change-checked { display:block; margin:0; min-width:0; text-align:left; }
     .change-checked-text { display:flex; flex-direction:column; align-items:flex-start; gap:3px; min-width:0; }
     .change-detected { margin:0; }
@@ -191,6 +209,16 @@
           <p class="change-empty">Loading update history…</p>
         </div>
       </details>
+
+      <details class="about-panel" id="aboutPanel">
+        <summary>About this calendar</summary>
+        <div class="about-content">
+          <p><strong>Source:</strong> Events are collected from the official PlayAndPatch calendar. The original website and its downloadable ICS feed can show different events; those source-side differences are outside this project’s control.</p>
+          <p><strong>Automatic refresh:</strong> This project checks for updates every eight hours and republishes the calendar when a refresh succeeds. The refresh information above describes the latest successfully published data.</p>
+          <p><strong>Subscriptions:</strong> Choose the categories you want and subscribe to the generated ICS URL in your calendar app. Each category combination has its own permanent feed. Subscribe by URL rather than importing a one-time copy.</p>
+          <p><strong>Possibly missing from feed:</strong> An event missing from one refresh is only a warning. It is marked as removed only if it is still absent from the next successful refresh. If it returns, the warning is cleared.</p>
+        </div>
+      </details>
     </main>
 
     <section class="calendar-panel" aria-label="Interactive event calendar">
@@ -222,6 +250,7 @@
     <article class="event-modal">
       <div class="modal-head"><h3 id="eventTitle"></h3><button type="button" class="modal-close" id="closeEvent" aria-label="Close">✕</button></div>
       <p class="event-meta" id="eventMeta"></p>
+      <div class="event-badges" id="eventBadges" aria-label="Event category and status"></div>
       <p class="event-description" id="eventDescription"></p>
       <a class="event-link" id="eventUrl" target="_blank" rel="noopener noreferrer" hidden>Open event page ↗</a>
     </article>
@@ -469,7 +498,20 @@
       document.getElementById('eventTitle').textContent = event.title;
       const dateText = formatEventDate(event);
       const labels = event.categories.map(key => categoryInfo.find(category => category[0] === key)?.[1] || key);
-      document.getElementById('eventMeta').textContent = dateText + (labels.length ? ' · ' + labels.join(', ') : '');
+      document.getElementById('eventMeta').textContent = dateText;
+      const badges = document.getElementById('eventBadges');
+      badges.replaceChildren();
+      labels.forEach(label => {
+        const badge = document.createElement('span'); badge.className = 'event-badge'; badge.textContent = label;
+        badges.append(badge);
+      });
+      const now = new Date();
+      const {start,endExclusive} = eventRange(event);
+      const todayStart = new Date(now.getFullYear(),now.getMonth(),now.getDate());
+      const status = document.createElement('span');
+      status.className = 'event-badge ' + (todayStart < start ? 'status-upcoming' : todayStart >= endExclusive ? 'status-past' : 'status-live');
+      status.textContent = todayStart < start ? 'Upcoming' : todayStart >= endExclusive ? 'Past' : 'Happening now';
+      badges.append(status);
       document.getElementById('eventDescription').textContent = event.description || 'No additional description is available for this event.';
       const link = document.getElementById('eventUrl');
       const safeUrl = safeHttpUrl(event.url);
@@ -585,14 +627,21 @@
       summaryText.textContent = 'Changes since last update' + (total ? ' · ' + total + ' recorded' : ' · No changes');
       summary.append(summaryText);
       const meta = document.createElement('div'); meta.className = 'change-meta';
-      const checked = document.createElement('div'); checked.className = 'change-empty change-checked';
-      const checkedText = document.createElement('span'); checkedText.className = 'change-checked-text';
-      const checkedLabel = document.createElement('span'); checkedLabel.textContent = 'Last refresh:';
-      const checkedDate = document.createElement('span');
-      checkedDate.textContent = lastChecked + (data.baselineAvailable ? '' : ' · Initial comparison baseline established');
-      checkedText.append(checkedLabel,checkedDate);
-      checked.append(checkedText);
-      meta.append(checked);
+      const checked = document.createElement('div'); checked.className = 'change-meta-item';
+      const checkedLabel = document.createElement('span'); checkedLabel.textContent = 'Last successful refresh';
+      const checkedDate = document.createElement('strong');
+      checkedDate.textContent = lastChecked + (data.baselineAvailable ? '' : ' · Baseline established');
+      checked.append(checkedLabel,checkedDate);
+      const eventCount = document.createElement('div'); eventCount.className = 'change-meta-item';
+      eventCount.id = 'historyEventCount';
+      const eventCountLabel = document.createElement('span'); eventCountLabel.textContent = 'Events in calendar';
+      const eventCountValue = document.createElement('strong'); eventCountValue.textContent = 'Loading…'; eventCountValue.id = 'historyEventCountValue';
+      eventCount.append(eventCountLabel,eventCountValue);
+      const refreshStatus = document.createElement('div'); refreshStatus.className = 'change-meta-item';
+      const refreshLabel = document.createElement('span'); refreshLabel.textContent = 'Refresh status';
+      const refreshValue = document.createElement('strong'); refreshValue.className = 'refresh-success'; refreshValue.textContent = data.lastCheckedAt ? 'Successfully published' : 'Not available';
+      refreshStatus.append(refreshLabel,refreshValue);
+      meta.append(checked,eventCount,refreshStatus);
       content.append(meta);
       const pending = Array.isArray(data.pendingRemovals) ? data.pendingRemovals : [];
       if (pending.length) {
@@ -612,6 +661,15 @@
         content.append(empty); return;
       }
       const latestChange = history[0];
+      const latestCounts = latestChange?.counts || {};
+      const breakdown = document.createElement('div'); breakdown.className = 'change-summary-breakdown';
+      [['added','New'],['modified','Changed'],['removed','Removed']].forEach(([key,label]) => {
+        const amount = Number(latestCounts[key] || 0);
+        if (!amount) return;
+        const badge = document.createElement('span'); badge.className = 'change-count ' + key;
+        badge.textContent = amount + ' ' + label; breakdown.append(badge);
+      });
+      if (breakdown.childElementCount) content.append(breakdown);
       if (latestChange?.updatedAt) {
         const detected = document.createElement('div'); detected.className = 'change-empty change-checked change-detected';
         const detectedText = document.createElement('span'); detectedText.className = 'change-checked-text';
@@ -670,7 +728,12 @@
 
     updateFeed();
     fetch('calendar-events.json').then(response => { if (!response.ok) throw new Error('Could not load event data'); return response.json(); })
-      .then(data => { events = data; renderCalendar(); })
+      .then(data => {
+        events = data;
+        const count = document.getElementById('historyEventCountValue');
+        if (count) count.textContent = events.length.toLocaleString();
+        renderCalendar();
+      })
       .catch(() => { calendarStatus.textContent = 'Could not load events. The calendar data will appear after the next successful refresh.'; });
   </script>
 </body>
