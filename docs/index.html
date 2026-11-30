@@ -27,7 +27,13 @@
     .category-panel summary::-webkit-details-marker { display:none; }
     .category-panel summary:hover { background:#111c30; }
     .category-content { padding:0 15px 15px; }
-    .category-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .category-actions { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 14px; margin-bottom:12px; }
+    .category-actions-hint { color:#9caecb; font-size:.78rem; }
+    .category-actions-links { display:flex; align-items:center; gap:14px; }
+    .category-actions button { border:0; background:transparent; padding:2px 0; color:#9caecb; font-size:.78rem; font-weight:600; }
+    .category-actions button#selectAll { color:#a5b4fc; }
+    .category-actions button:hover { background:transparent; border-color:transparent; color:#c7d2fe; text-decoration:underline; }
+    .category-actions button:focus-visible { outline:2px solid #818cf8; outline-offset:4px; border-radius:3px; }
     .actions,.output-actions { display:flex; flex-wrap:wrap; gap:8px; }
     button,.feed-link { border:1px solid #394765; border-radius:8px; background:#1b2740; color:#dbeafe; padding:8px 11px; font:inherit; font-size:.84rem; cursor:pointer; text-decoration:none; }
     button,.feed-link { transition:background-color .18s ease,border-color .18s ease,color .18s ease,filter .18s ease,transform .18s ease; }
@@ -177,8 +183,11 @@
         </summary>
         <div class="category-content">
           <div class="category-actions">
-            <button type="button" id="selectAll"><span class="icon-button-content"><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M3 3h18v18H3z" opacity=".45"/></svg><span>Select all</span></span></button>
-            <button type="button" id="clearAll"><span class="icon-button-content"><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="m10 11 4 4m0-4-4 4"/></svg><span>Clear</span></span></button>
+            <span class="category-actions-hint">Select the categories to include</span>
+            <div class="category-actions-links">
+              <button type="button" id="selectAll">Select all</button>
+              <button type="button" id="clearAll">Clear</button>
+            </div>
           </div>
           <div class="categories" id="categories">
         <label class="category-label"><input type="checkbox" value="releases" checked> Game releases</label>
