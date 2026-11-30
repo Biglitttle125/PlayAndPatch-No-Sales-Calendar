@@ -67,6 +67,8 @@
     .change-panel summary:focus-visible { outline:2px solid #818cf8; outline-offset:-3px; }
     .change-checked { display:flex; align-items:center; gap:7px; }
     .change-checked-icon { width:14px; height:14px; flex:0 0 auto; color:#8b9ec2; }
+    .change-detected { display:flex; align-items:center; gap:7px; margin-top:-6px; }
+    .change-detected-icon { width:14px; height:14px; flex:0 0 auto; color:#8b9ec2; }
     .history-icon { width:21px; height:21px; flex:0 0 auto; color:#8b75ff; }
     .change-event-icon,.change-date-icon { width:17px; height:17px; flex:0 0 auto; color:#9daecc; }
     .change-date { display:flex; align-items:center; gap:7px; margin:5px 0 0; color:#aebbd4; font-size:.76rem; line-height:1.5; }
@@ -587,6 +589,19 @@
       checkedText.textContent = 'Last checked: ' + lastChecked + (data.baselineAvailable ? '' : ' · Initial comparison baseline established');
       checked.append(checkedText);
       content.append(checked);
+      if (history.length) {
+        const latestDetected = document.createElement('p'); latestDetected.className = 'change-empty change-detected';
+        latestDetected.append(makeChangeIcon('clock','change-detected-icon'));
+        const detectedText = document.createElement('span');
+        detectedText.textContent = 'Latest changes detected: ' + new Date(history[0].updatedAt).toLocaleString();
+        latestDetected.append(detectedText);
+        const info = document.createElement('span'); info.className = 'sale-info change-history-info';
+        info.textContent = 'i'; info.tabIndex = 0; info.setAttribute('role','note');
+        info.setAttribute('aria-label','About this change timestamp');
+        info.dataset.tooltip = 'When these event changes were detected. It only updates when changes are found.';
+        latestDetected.append(info);
+        content.append(latestDetected);
+      }
       const pending = Array.isArray(data.pendingRemovals) ? data.pendingRemovals : [];
       if (pending.length) {
         const notice = document.createElement('section'); notice.className = 'change-update';
@@ -604,16 +619,19 @@
         empty.textContent = data.baselineAvailable ? 'No confirmed event changes have been detected yet.' : 'Change tracking starts with the next successful refresh.';
         content.append(empty); return;
       }
-      history.forEach(update => {
+      history.forEach((update, index) => {
         const section = document.createElement('section'); section.className = 'change-update';
         const head = document.createElement('div'); head.className = 'change-update-head';
-        const date = document.createElement('span'); date.className = 'change-update-date';
-        date.append(document.createTextNode(new Date(update.updatedAt).toLocaleString()));
-        const info = document.createElement('span'); info.className = 'sale-info change-history-info';
-        info.textContent = 'i'; info.tabIndex = 0; info.setAttribute('role','note');
-        info.setAttribute('aria-label','About this change timestamp');
-        info.dataset.tooltip = 'When these event changes were detected. It only updates when changes are found.';
-        date.append(info);
+        if (index > 0) {
+          const date = document.createElement('span'); date.className = 'change-update-date';
+          date.append(document.createTextNode(new Date(update.updatedAt).toLocaleString()));
+          const info = document.createElement('span'); info.className = 'sale-info change-history-info';
+          info.textContent = 'i'; info.tabIndex = 0; info.setAttribute('role','note');
+          info.setAttribute('aria-label','About this change timestamp');
+          info.dataset.tooltip = 'When these event changes were detected. It only updates when changes are found.';
+          date.append(info);
+          head.append(date);
+        }
         const counts = document.createElement('span'); counts.className = 'change-counts';
         [['added','New'],['modified','Changed'],['removed','Removed from feed']].forEach(([key,label]) => {
           const count = Number(update.counts?.[key] || 0);
