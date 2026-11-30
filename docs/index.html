@@ -63,7 +63,7 @@
     .change-panel summary { display:flex; align-items:center; gap:10px; padding:14px 15px; color:#e5eaf5; font-size:.9rem; font-weight:650; cursor:pointer; list-style:none; }
     .change-panel summary::-webkit-details-marker { display:none; }
     .change-panel summary { transition:background-color .18s ease; }
-    .change-panel summary:hover { background:#111c30; }
+    .change-panel summary:hover { background:#111c30; border-radius:11px; }
     .change-panel summary:focus-visible { outline:2px solid #818cf8; outline-offset:-3px; }
     .change-meta { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px 18px; margin:0 0 4px; }
     .change-meta-item { min-width:0; display:flex; flex-direction:column; gap:4px; color:#9daecc; font-size:.78rem; }
@@ -77,8 +77,9 @@
     .event-badge.status-live { border-color:#276749; background:#123526; color:#86efac; }
     .event-badge.status-past { border-color:#475569; background:#1e293b; color:#cbd5e1; }
     .about-panel { margin-top:16px; border:1px solid #344363; border-radius:12px; background:#0b1323; overflow:hidden; }
-    .about-panel summary { padding:14px 15px; color:#e5eaf5; font-size:.9rem; font-weight:650; cursor:pointer; list-style:none; }
+    .about-panel summary { display:flex; align-items:center; gap:10px; padding:14px 15px; color:#e5eaf5; font-size:.9rem; font-weight:650; cursor:pointer; list-style:none; }
     .about-panel summary::-webkit-details-marker { display:none; }
+    .about-title-icon { width:18px; height:18px; flex:0 0 auto; color:#a5b4fc; }
     .about-panel summary:hover { background:#111c30; }
     .about-content { padding:0 15px 15px; }
     .about-content p { margin:0 0 10px; font-size:.82rem; }
@@ -211,7 +212,7 @@
       </details>
 
       <details class="about-panel" id="aboutPanel">
-        <summary>About this calendar</summary>
+        <summary><svg class="about-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><span>About this calendar</span></summary>
         <div class="about-content">
           <p><strong>Source:</strong> Events are collected from the official PlayAndPatch calendar. The original website and its downloadable ICS feed can show different events; those source-side differences are outside this project’s control.</p>
           <p><strong>Automatic refresh:</strong> This project checks for updates every eight hours and republishes the calendar when a refresh succeeds. The refresh information above describes the latest successfully published data.</p>
