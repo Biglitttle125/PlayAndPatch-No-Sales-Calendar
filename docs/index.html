@@ -30,7 +30,14 @@
     .category-actions { display:flex; justify-content:flex-end; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
     .actions,.output-actions { display:flex; flex-wrap:wrap; gap:8px; }
     button,.feed-link { border:1px solid #394765; border-radius:8px; background:#1b2740; color:#dbeafe; padding:8px 11px; font:inherit; font-size:.84rem; cursor:pointer; text-decoration:none; }
-    button:hover,.feed-link:hover { background:#273653; }
+    button,.feed-link { transition:background-color .18s ease,border-color .18s ease,color .18s ease,filter .18s ease,transform .18s ease; }
+    button:hover,.feed-link:hover { background:#273653; border-color:#65769b; }
+    button:focus-visible,.feed-link:focus-visible,.category-panel summary:focus-visible { outline:2px solid #818cf8; outline-offset:3px; }
+    .button-icon { width:15px; height:15px; flex:0 0 auto; vertical-align:-3px; }
+    .icon-button-content { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+    .category-label { transition:background-color .18s ease,border-color .18s ease; }
+    .event-chip { transition:filter .18s ease,transform .18s ease; }
+    .event-chip:hover { transform:translateY(-1px); }
     button:disabled { opacity:.4; cursor:not-allowed; }
     .categories { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
     .category-label { min-width:0; display:flex; align-items:center; gap:8px; padding:11px 9px; border:1px solid #2b3852; border-radius:10px; background:#0e1729; color:#e5eaf5; font-size:.85rem; cursor:pointer; }
@@ -86,7 +93,8 @@
     .month-nav button { width:42px; height:42px; padding:0; font-size:1.3rem; }
     .month-heading { min-width:0; display:flex; flex-direction:column; gap:3px; }
     .month-title { margin:0; font-size:clamp(1.3rem,2.5vw,1.85rem); white-space:nowrap; letter-spacing:-.03em; }
-    .calendar-updated { color:#8197bd; font-size:.72rem; line-height:1.4; }
+    .calendar-updated { display:flex; align-items:center; gap:6px; color:#8197bd; font-size:.72rem; line-height:1.4; }
+    .updated-icon { width:13px; height:13px; flex:0 0 auto; color:#8b9ec2; }
     .today-btn { white-space:nowrap; }
     .filter-pills { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
     .filter-pill { display:flex; align-items:center; gap:8px; border-radius:999px; padding:8px 13px; color:#aebbd4; background:#111a2d; border-color:#25324b; font-size:.88rem; }
@@ -140,8 +148,8 @@
         </summary>
         <div class="category-content">
           <div class="category-actions">
-            <button type="button" id="selectAll">Select all</button>
-            <button type="button" id="clearAll">Clear</button>
+            <button type="button" id="selectAll"><span class="icon-button-content"><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4 4L19 6"/><path d="M3 3h18v18H3z" opacity=".45"/></svg><span>Select all</span></span></button>
+            <button type="button" id="clearAll"><span class="icon-button-content"><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/><path d="m10 11 4 4m0-4-4 4"/></svg><span>Clear</span></span></button>
           </div>
           <div class="categories" id="categories">
         <label class="category-label"><input type="checkbox" value="releases" checked> Game releases</label>
@@ -158,8 +166,8 @@
         <strong class="output-title">Your calendar subscription URL <span class="sale-info" tabindex="0" role="note" aria-label="About your calendar subscription URL" data-tooltip="Subscribe to this URL in Google Calendar, Outlook, or Apple Calendar to receive updates. Every category combination has its own permanent feed, refreshed automatically every eight hours. Changing your selection gives you a different subscription URL.">i</span></strong>
         <code id="feedUrl"></code>
         <div class="output-actions">
-          <button class="primary" type="button" id="copyUrl">Copy subscription URL</button>
-          <a class="feed-link" id="openFeed" href="calendars/releases-showcase-festival-convention-awards-esports-update.ics">Open ICS file</a>
+          <button class="primary" type="button" id="copyUrl"><span class="icon-button-content"><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>Copy subscription URL</span></span></button>
+          <a class="feed-link" id="openFeed" href="calendars/releases-showcase-festival-convention-awards-esports-update.ics"><span class="icon-button-content"><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3h7v7M10 14 21 3"/><path d="M19 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h6"/></svg><span>Open ICS file</span></span></a>
         </div>
         <p class="note">Feeds are regenerated automatically every eight hours. Your calendar app controls how often it syncs, so updates may take longer to appear.</p>
         <p class="count" id="selectionCount"></p>
@@ -178,14 +186,14 @@
     <section class="calendar-panel" aria-label="Interactive event calendar">
       <div class="calendar-top">
         <div class="month-nav">
-          <button type="button" id="previousMonth" aria-label="Previous month">‹</button>
+          <button type="button" id="previousMonth" aria-label="Previous month"><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
           <div class="month-heading">
             <h2 class="month-title" id="monthTitle">Loading calendar…</h2>
             <span class="calendar-updated" id="calendarUpdated">Checking last update…</span>
           </div>
-          <button type="button" id="nextMonth" aria-label="Next month">›</button>
+          <button type="button" id="nextMonth" aria-label="Next month"><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
-        <button type="button" class="today-btn" id="goToday">Today</button>
+        <button type="button" class="today-btn" id="goToday"><span class="icon-button-content"><svg class="button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 14v3"/></svg><span>Today</span></span></button>
       </div>
       <div class="filter-pills" id="calendarFilters"></div>
       <div class="calendar-grid" id="calendarGrid"></div>
@@ -252,8 +260,8 @@
     document.getElementById('selectAll').addEventListener('click', () => { boxes.forEach(box => box.checked = true); updateFeed(); });
     document.getElementById('clearAll').addEventListener('click', () => { boxes.forEach(box => box.checked = false); updateFeed(); });
     copyButton.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(feedUrl.textContent); copyButton.textContent = 'Copied!'; setTimeout(() => copyButton.textContent = 'Copy subscription URL', 1800); }
-      catch { copyButton.textContent = 'Copy unavailable'; }
+      try { await navigator.clipboard.writeText(feedUrl.textContent); copyButton.querySelector('.icon-button-content span').textContent = 'Copied!'; setTimeout(() => copyButton.querySelector('.icon-button-content span').textContent = 'Copy subscription URL', 1800); }
+      catch { copyButton.querySelector('.icon-button-content span').textContent = 'Copy unavailable'; }
     });
 
     function dateKey(date) {
@@ -508,7 +516,8 @@
         history: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/>',
         calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/>',
         date: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M12 13v4l3 1"/>',
-        help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.2-1.9 2.8M12 17h.01"/>'
+        help: '<circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 1 1 4.3 1.7c-1.1 1-1.9 1.2-1.9 2.8M12 17h.01"/>',
+        clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'
       };
       const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
       svg.setAttribute('viewBox','0 0 24 24'); svg.setAttribute('fill','none');
@@ -551,9 +560,14 @@
       content.replaceChildren();
       const lastChecked = data.lastCheckedAt ? new Date(data.lastCheckedAt).toLocaleString() : 'Unknown';
       const calendarUpdated = document.getElementById('calendarUpdated');
-      if (calendarUpdated) calendarUpdated.textContent = data.lastCheckedAt
-        ? 'Calendar data last refreshed: ' + new Date(data.lastCheckedAt).toLocaleString()
-        : 'Calendar update time unavailable';
+      if (calendarUpdated) {
+        calendarUpdated.replaceChildren(makeChangeIcon('clock','updated-icon'));
+        const updatedText = document.createElement('span');
+        updatedText.textContent = data.lastCheckedAt
+          ? 'Calendar data last refreshed: ' + new Date(data.lastCheckedAt).toLocaleString()
+          : 'Calendar update time unavailable';
+        calendarUpdated.append(updatedText);
+      }
       const history = Array.isArray(data.history) ? data.history : [];
       const total = history.reduce((sum, update) => sum + Object.values(update.counts || {}).reduce((a,b) => a + Number(b || 0),0),0);
       summary.replaceChildren(makeChangeIcon('history','history-icon'));
