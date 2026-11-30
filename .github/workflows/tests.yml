@@ -52,7 +52,7 @@ jobs:
           from pathlib import Path
 
           html = Path("docs/index.html").read_text(encoding="utf-8")
-          scripts = re.findall(r"<script(?:\\s[^>]*)?>(.*?)</script>", html, re.DOTALL | re.IGNORECASE)
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.DOTALL | re.IGNORECASE)
           if not scripts:
               raise SystemExit("No inline JavaScript block found in docs/index.html")
           Path("/tmp/calendar-inline.js").write_text(scripts[-1], encoding="utf-8")
