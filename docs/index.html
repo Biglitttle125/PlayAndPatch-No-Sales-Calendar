@@ -66,6 +66,7 @@
     .change-panel summary:hover { background:#111c30; }
     .change-panel summary:focus-visible { outline:2px solid #818cf8; outline-offset:-3px; }
     .change-checked { display:flex; align-items:center; gap:7px; }
+    .change-detected { margin-top:5px; margin-left:21px; }
     .change-checked-icon { width:14px; height:14px; flex:0 0 auto; color:#8b9ec2; }
     .history-icon { width:21px; height:21px; flex:0 0 auto; color:#8b75ff; }
     .change-event-icon,.change-date-icon { width:17px; height:17px; flex:0 0 auto; color:#9daecc; }
@@ -604,16 +605,33 @@
         empty.textContent = data.baselineAvailable ? 'No confirmed event changes have been detected yet.' : 'Change tracking starts with the next successful refresh.';
         content.append(empty); return;
       }
-      history.forEach(update => {
-        const section = document.createElement('section'); section.className = 'change-update';
-        const head = document.createElement('div'); head.className = 'change-update-head';
-        const date = document.createElement('span'); date.className = 'change-update-date';
-        date.append(document.createTextNode(new Date(update.updatedAt).toLocaleString()));
+      const latestChange = history[0];
+      if (latestChange?.updatedAt) {
+        const detected = document.createElement('p'); detected.className = 'change-empty change-checked change-detected';
+        detected.append(makeChangeIcon('clock','change-checked-icon'));
+        const detectedText = document.createElement('span');
+        detectedText.textContent = 'Latest event changes detected: ' + new Date(latestChange.updatedAt).toLocaleString();
+        detected.append(detectedText);
         const info = document.createElement('span'); info.className = 'sale-info change-history-info';
         info.textContent = 'i'; info.tabIndex = 0; info.setAttribute('role','note');
         info.setAttribute('aria-label','About this change timestamp');
         info.dataset.tooltip = 'When these event changes were detected. It only updates when changes are found.';
-        date.append(info);
+        detected.append(info);
+        content.insertBefore(detected, pending.length ? content.children[1] : content.children[1]);
+      }
+      history.forEach((update, index) => {
+        const section = document.createElement('section'); section.className = 'change-update';
+        const head = document.createElement('div'); head.className = 'change-update-head';
+        if (index > 0) {
+          const date = document.createElement('span'); date.className = 'change-update-date';
+          date.append(document.createTextNode(new Date(update.updatedAt).toLocaleString()));
+          const info = document.createElement('span'); info.className = 'sale-info change-history-info';
+          info.textContent = 'i'; info.tabIndex = 0; info.setAttribute('role','note');
+          info.setAttribute('aria-label','About this change timestamp');
+          info.dataset.tooltip = 'When these event changes were detected. It only updates when changes are found.';
+          date.append(info);
+          head.append(date);
+        }
         const counts = document.createElement('span'); counts.className = 'change-counts';
         [['added','New'],['modified','Changed'],['removed','Removed from feed']].forEach(([key,label]) => {
           const count = Number(update.counts?.[key] || 0);
@@ -621,7 +639,7 @@
           const badge = document.createElement('span'); badge.className = 'change-count ' + key;
           badge.textContent = count + ' ' + label; counts.append(badge);
         });
-        head.append(date,counts); section.append(head);
+        head.append(counts); section.append(head);
         (update.added || []).forEach(entry => addChangeItem(section,'added',entry.event?.title,[
           formatChangeEventDate(entry.event)
         ], entry.event?.url));
