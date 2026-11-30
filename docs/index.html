@@ -21,6 +21,8 @@
     .original-info::after { width:290px; }
     .section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:22px 0 12px; }
     h2 { margin:0; font-size:1.02rem; }
+    .section-title { display:flex; align-items:center; gap:8px; }
+    .category-title-icon { width:18px; height:18px; flex:0 0 auto; color:#a5b4fc; }
     .actions,.output-actions { display:flex; flex-wrap:wrap; gap:8px; }
     button,.feed-link { border:1px solid #394765; border-radius:8px; background:#1b2740; color:#dbeafe; padding:8px 11px; font:inherit; font-size:.84rem; cursor:pointer; text-decoration:none; }
     button:hover,.feed-link:hover { background:#273653; }
@@ -126,7 +128,7 @@
       <a class="original-link" href="https://playandpatch.com/calendar" target="_blank" rel="noopener noreferrer">Visit the original PlayAndPatch calendar ↗</a><span class="sale-info original-info" tabindex="0" role="note" aria-label="About differences between the original calendar and its ICS feed" data-tooltip="The original website and its downloadable ICS feed show different events. These differences come from PlayAndPatch, so we can’t correct them here.">i</span>
 
       <div class="section-head">
-        <h2>Choose categories</h2>
+        <h2 class="section-title"><svg class="category-title-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="#121a2d"/><circle cx="16" cy="12" r="2" fill="#121a2d"/><circle cx="10" cy="18" r="2" fill="#121a2d"/></svg><span>Choose categories</span></h2>
         <div class="actions">
           <button type="button" id="selectAll">Select all</button>
           <button type="button" id="clearAll">Clear</button>
