@@ -151,10 +151,8 @@
         <label class="category-label"><input type="checkbox" value="update" checked> Update</label>
         <label class="category-label sale-label"><input type="checkbox" value="sale"> Sale <span class="sale-info" tabindex="0" role="note" aria-label="Why Sale is off by default" data-tooltip="Sale events can make the calendar look cluttered, so this category is off by default. You can still turn it on whenever you want.">i</span></label>
           </div>
-        </div>
-      </details>
 
-      <div class="output" aria-live="polite">
+          <div class="output" aria-live="polite">
         <strong class="output-title">Your calendar subscription URL <span class="sale-info" tabindex="0" role="note" aria-label="About your calendar subscription URL" data-tooltip="Subscribe to this URL in Google Calendar, Outlook, or Apple Calendar to receive updates. Every category combination has its own permanent feed, refreshed automatically every eight hours. Changing your selection gives you a different subscription URL.">i</span></strong>
         <code id="feedUrl"></code>
         <div class="output-actions">
@@ -162,7 +160,9 @@
           <a class="feed-link" id="openFeed" href="calendars/releases-showcase-festival-convention-awards-esports-update.ics">Open ICS file</a>
         </div>
         <p class="count" id="selectionCount"></p>
-      </div>
+          </div>
+        </div>
+      </details>
 
       <details class="change-panel" id="changePanel">
         <summary id="changeSummary">Changes since last update · Loading…</summary>
