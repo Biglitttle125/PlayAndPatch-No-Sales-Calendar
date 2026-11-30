@@ -673,7 +673,7 @@
       if (latestChange?.updatedAt) {
         const detected = document.createElement('div'); detected.className = 'change-empty change-checked change-detected';
         const detectedText = document.createElement('span'); detectedText.className = 'change-checked-text';
-        const detectedLabel = document.createElement('span'); detectedLabel.textContent = 'Last event change:';
+        const detectedLabel = document.createElement('span'); detectedLabel.textContent = 'Last event change';
         const detectedDate = document.createElement('span'); detectedDate.textContent = new Date(latestChange.updatedAt).toLocaleString();
         detectedText.append(detectedLabel,detectedDate);
         detected.append(detectedText);
