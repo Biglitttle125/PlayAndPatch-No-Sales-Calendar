@@ -617,7 +617,7 @@
         info.setAttribute('aria-label','About this change timestamp');
         info.dataset.tooltip = 'When these event changes were detected. It only updates when changes are found.';
         detected.append(info);
-        content.insertBefore(detected, pending.length ? content.children[1] : content.children[1]);
+        content.insertBefore(detected, content.children[1] || null);
       }
       history.forEach((update, index) => {
         const section = document.createElement('section'); section.className = 'change-update';
