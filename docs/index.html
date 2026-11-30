@@ -14,10 +14,9 @@
     h1 { margin:0 0 10px; font-size:clamp(1.65rem,3vw,2rem); letter-spacing:-.04em; }
     p { color:#b8c3d9; line-height:1.6; }
     .intro { margin:0 0 10px; }
-    .original-link-row { display:flex; align-items:center; flex-wrap:wrap; gap:24px; margin:0 0 18px; }
-    .original-link { display:inline-block; margin:0; color:#a5b4fc; font-size:.92rem; }
-    .original-info { margin:0; vertical-align:middle; }
-    .original-info::after { width:290px; left:calc(100% + 10px); right:auto; bottom:50%; transform:translateY(50%); }
+    .original-link { display:inline-block; margin:0 0 18px; color:#a5b4fc; font-size:.92rem; }
+    .original-info { margin:0 0 18px 12px; vertical-align:middle; }
+    .original-info::after { width:290px; }
     .section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:22px 0 12px; }
     h2 { margin:0; font-size:1.02rem; }
     .actions,.output-actions { display:flex; flex-wrap:wrap; gap:8px; }
@@ -122,7 +121,7 @@
     <main class="settings">
       <h1>PlayAndPatch Calendar</h1>
       <p class="intro">Choose which event categories you want in your calendar.</p>
-      <div class="original-link-row"><a class="original-link" href="https://playandpatch.com/calendar" target="_blank" rel="noopener noreferrer">Visit the original PlayAndPatch calendar ↗</a><span class="sale-info original-info" tabindex="0" role="note" aria-label="About differences between the original calendar and its ICS feed" data-tooltip="The original website and its downloadable ICS feed show different events. These differences come from PlayAndPatch, so we can’t correct them here.">i</span></div>
+      <a class="original-link" href="https://playandpatch.com/calendar" target="_blank" rel="noopener noreferrer">Visit the original PlayAndPatch calendar ↗</a><span class="sale-info original-info" tabindex="0" role="note" aria-label="About differences between the original calendar and its ICS feed" data-tooltip="The original website and its downloadable ICS feed show different events. These differences come from PlayAndPatch, so we can’t correct them here.">i</span>
 
       <div class="section-head">
         <h2>Choose categories</h2>
