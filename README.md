@@ -14,7 +14,7 @@ I created this project because the official PlayAndPatch calendar does not offer
 - **Sale is optional:** Sale is unchecked by default because Sale events can make a calendar look cluttered. You can enable it at any time.
 - **Interactive monthly calendar:** Browse months, jump to today, filter events by category, and select an event to view its details and original event link (when supplied by the source).
 - **Multi-day event bars:** Events spanning multiple days are shown as continuous bars across the relevant dates, with bars segmented at week boundaries.
-- **Automatic updates:** GitHub Actions retrieves the source calendar and republishes the feeds and interactive calendar data every three hours.
+- **Automatic updates:** GitHub Actions retrieves the source calendar and republishes the feeds and interactive calendar data every eight hours.
 - **Responsive landing page:** The category selector and calendar adapt to smaller screens.
 
 ## Event categories
@@ -76,13 +76,13 @@ The interactive calendar on the landing page is a separate view of the source ev
 
 The GitHub Actions workflow is configured to run:
 
-- **On a schedule:** every three hours, at 17 minutes past the hour (UTC).
+- **On a schedule:** every eight hours, on the hour (UTC).
 - **Manually:** through the workflow's `workflow_dispatch` option.
 - **On selected pushes to `main`:** when `refresh_calendar.py`, `requirements.txt`, the workflow file, `docs/index.html`, or files under `tests/` change.
 
 Each run installs the Python dependencies, downloads and validates the source ICS feed, generates the filtered ICS files and `calendar-events.json`, and deploys the contents of `docs/` to GitHub Pages.
 
-The three-hour schedule describes when this project republishes its feeds. It does **not** control when Google Calendar, Outlook, Apple Calendar, or another calendar application refreshes a subscribed feed.
+The eight-hour schedule describes when this project republishes its feeds. It does **not** control when Google Calendar, Outlook, Apple Calendar, or another calendar application refreshes a subscribed feed.
 
 ## Repository structure
 
