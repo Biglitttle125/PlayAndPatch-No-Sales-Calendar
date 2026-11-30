@@ -34,6 +34,7 @@
     .pending-heading { display:flex; align-items:center; gap:8px; }
     .output { margin-top:22px; padding:15px; border:1px solid #344363; border-radius:12px; background:#0b1323; }
     .output strong { display:block; margin-bottom:9px; font-size:.9rem; }
+    .output-title { display:flex !important; align-items:center; gap:7px; }
     code { display:block; overflow-wrap:anywhere; padding:11px; border-radius:8px; background:#060b15; color:#c7d2fe; font-size:.78rem; line-height:1.5; }
     .output-actions { margin-top:10px; }
     .primary { background:#4f46e5; border-color:#6366f1; color:white; }
@@ -142,7 +143,7 @@
       </div>
 
       <div class="output" aria-live="polite">
-        <strong>Your calendar subscription URL</strong>
+        <strong class="output-title">Your calendar subscription URL <span class="sale-info" tabindex="0" role="note" aria-label="About your calendar subscription URL" data-tooltip="Subscribe to this URL in Google Calendar, Outlook, or Apple Calendar to receive updates. Every category combination has its own permanent feed, refreshed automatically every eight hours. Changing your selection gives you a different subscription URL.">i</span></strong>
         <code id="feedUrl"></code>
         <div class="output-actions">
           <button class="primary" type="button" id="copyUrl">Copy subscription URL</button>
@@ -150,7 +151,6 @@
         </div>
         <p class="count" id="selectionCount"></p>
       </div>
-      <p class="note">Subscribe to this URL in Google Calendar, Outlook, or Apple Calendar to receive updates. Every category combination has its own permanent feed, refreshed automatically every eight hours. Changing your selection gives you a different subscription URL.</p>
 
       <details class="change-panel" id="changePanel">
         <summary id="changeSummary">Changes since last update · Loading…</summary>
