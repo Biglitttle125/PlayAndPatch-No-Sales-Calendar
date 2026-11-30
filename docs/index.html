@@ -587,7 +587,7 @@
       const meta = document.createElement('div'); meta.className = 'change-meta';
       const checked = document.createElement('div'); checked.className = 'change-empty change-checked';
       const checkedText = document.createElement('span'); checkedText.className = 'change-checked-text';
-      const checkedLabel = document.createElement('span'); checkedLabel.textContent = 'Last checked:';
+      const checkedLabel = document.createElement('span'); checkedLabel.textContent = 'Last refresh:';
       const checkedDate = document.createElement('span');
       checkedDate.textContent = lastChecked + (data.baselineAvailable ? '' : ' · Initial comparison baseline established');
       checkedText.append(checkedLabel,checkedDate);
