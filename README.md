@@ -44,8 +44,11 @@ For a selected category combination, an event is included when its category meta
 
 - Sale/Sales events are excluded whenever Sale is not selected, even if the event also has another category.
 - When Sale is selected, Sale/Sales events can be included in the matching feed.
+- Events without category metadata are included when all seven non-Sale categories are selected. This remains true whether Sale is checked or not, and the interactive calendar follows the same rule.
 
-The refresh script checks that category metadata is present and that the expected categories are represented in the source feed. If that validation fails, the workflow stops instead of silently publishing feeds from an unexpected source format.
+Events with no explicit end date follow the iCalendar defaults: all-day events last one day, while timed events have zero duration. A valid `DURATION` property is used when `DTEND` is absent.
+
+The refresh script validates the event list and category metadata before writing generated files. Each configured category must be represented by at least one of its accepted source labels (including the Sale/Sales alias). If validation fails, the workflow stops instead of publishing an incomplete calendar.
 
 ## Available calendar feeds
 
@@ -80,7 +83,7 @@ The GitHub Actions workflow is configured to run:
 - **Manually:** through the workflow's `workflow_dispatch` option.
 - **On selected pushes to `main`:** when `refresh_calendar.py`, `requirements.txt`, the workflow file, `docs/index.html`, or files under `tests/` change.
 
-Each run installs the Python dependencies, downloads and validates the source ICS feed, generates the filtered ICS files and `calendar-events.json`, and deploys the contents of `docs/` to GitHub Pages.
+Each run installs the Python dependencies, runs the automated regression tests, downloads and validates the source ICS feed, generates the filtered ICS files, `calendar-events.json`, and `calendar-changes.json`, and deploys the contents of `docs/` to GitHub Pages.
 
 The eight-hour schedule describes when this project republishes its feeds. It does **not** control when Google Calendar, Outlook, Apple Calendar, or another calendar application refreshes a subscribed feed.
 
