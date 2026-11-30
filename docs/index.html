@@ -80,7 +80,6 @@
     .change-update:first-child { border-top:0; padding-top:0; }
     .change-update-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; color:#9daecc; font-size:.76rem; margin-bottom:9px; }
     .change-update-date { display:inline-flex; align-items:center; gap:6px; }
-    .change-history-info { margin-left:0; }
     .change-counts { display:flex; flex-wrap:wrap; gap:6px; }
     .change-count { padding:3px 7px; border-radius:6px; background:#1b2740; font-size:.72rem; }
     .change-count.added { color:#86efac; }
@@ -612,11 +611,6 @@
         const detectedText = document.createElement('span');
         detectedText.textContent = 'Latest event changes detected: ' + new Date(latestChange.updatedAt).toLocaleString();
         detected.append(detectedText);
-        const info = document.createElement('span'); info.className = 'sale-info change-history-info';
-        info.textContent = 'i'; info.tabIndex = 0; info.setAttribute('role','note');
-        info.setAttribute('aria-label','About this change timestamp');
-        info.dataset.tooltip = 'When these event changes were detected. It only updates when changes are found.';
-        detected.append(info);
         content.insertBefore(detected, content.children[1] || null);
       }
       history.forEach((update, index) => {
