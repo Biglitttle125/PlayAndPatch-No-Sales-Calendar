@@ -349,7 +349,14 @@
     }
     function visibleEvents() {
       const selected = selectedKeys();
-      return events.filter(event => event.categories.some(category => selected.includes(category)));
+      const nonSaleKeys = boxes.map(box => box.value).filter(key => key !== 'sale');
+      const includeUncategorized = nonSaleKeys.every(key => selected.includes(key));
+      return events.filter(event => {
+        if (!Array.isArray(event.categories) || event.categories.length === 0) {
+          return includeUncategorized;
+        }
+        return event.categories.some(category => selected.includes(category));
+      });
     }
     function localDateFromKey(key) {
       const [y,m,d] = key.slice(0,10).split('-').map(Number);
