@@ -3,7 +3,7 @@ import os
 import tempfile
 import unittest
 from unittest.mock import patch
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 from icalendar import Calendar, Event
@@ -45,6 +45,20 @@ class FeedFilteringTests(unittest.TestCase):
         self.assertFalse(refresh.should_include_event(event, {"showcase"}))
         self.assertFalse(refresh.should_include_event(event, set()))
 
+    def test_uncategorized_events_remain_when_sale_is_also_selected(self):
+        event = make_event()
+        default_keys = {key for key, _, _ in refresh.CATEGORY_OPTIONS}
+        self.assertTrue(refresh.should_include_event(event, default_keys))
+
+
+    def test_uncategorized_events_do_not_appear_when_any_non_sale_category_is_missing(self):
+        event = make_event()
+        selected = {key for key, _, _ in refresh.CATEGORY_OPTIONS}
+        selected.remove("festival")
+        selected.add("sale")
+        self.assertFalse(refresh.should_include_event(event, selected))
+
+
     def test_all_255_non_empty_combinations_can_be_written(self):
         calendar = Calendar()
         calendar.add("version", "2.0")
@@ -64,6 +78,62 @@ class FeedFilteringTests(unittest.TestCase):
                 refresh.write_feed(calendar, events, selected, output / f"{slug}.ics")
             self.assertEqual(len(list(output.glob("*.ics"))), 255)
 
+
+
+class EventDateHandlingTests(unittest.TestCase):
+    def make_event(self, start, end=None, duration=None):
+        event = Event()
+        event.add("uid", "date-test")
+        event.add("summary", "Date test")
+        event.add("dtstart", start)
+        if end is not None:
+            event.add("dtend", end)
+        if duration is not None:
+            event.add("duration", duration)
+        event.add("categories", ["Showcase"])
+        return event
+
+    def test_all_day_without_end_defaults_to_one_day(self):
+        event = self.make_event(date(2026, 11, 5))
+        result = refresh.build_calendar_data([event])[0]
+        self.assertTrue(result["allDay"])
+        self.assertEqual(result["start"], "2026-11-05")
+        self.assertEqual(result["end"], "2026-11-06")
+
+    def test_timed_event_without_end_has_zero_duration(self):
+        start = datetime(2026, 11, 5, 14, 30, tzinfo=timezone.utc)
+        event = self.make_event(start)
+        result = refresh.build_calendar_data([event])[0]
+        self.assertFalse(result["allDay"])
+        self.assertEqual(result["start"], result["end"])
+
+    def test_duration_property_calculates_end(self):
+        start = datetime(2026, 11, 5, 14, 30, tzinfo=timezone.utc)
+        event = self.make_event(start, duration=timedelta(hours=2))
+        result = refresh.build_calendar_data([event])[0]
+        self.assertEqual(result["end"], "2026-11-05T16:30:00+00:00")
+
+    def test_explicit_end_takes_precedence_over_duration(self):
+        start = datetime(2026, 11, 5, 14, 30, tzinfo=timezone.utc)
+        event = self.make_event(start, end=datetime(2026, 11, 5, 15, 0, tzinfo=timezone.utc))
+        result = refresh.build_calendar_data([event])[0]
+        self.assertEqual(result["end"], "2026-11-05T15:00:00+00:00")
+
+
+class SourceCategoryValidationTests(unittest.TestCase):
+    def test_sales_alias_satisfies_sale_category(self):
+        events = []
+        for key, _label, aliases in refresh.CATEGORY_OPTIONS:
+            category = "sales" if key == "sale" else sorted(aliases)[0]
+            events.append(make_event([category], uid=key))
+        seen = refresh.validate_source_categories(events)
+        self.assertIn("sales", seen)
+
+    def test_missing_category_is_reported(self):
+        events = [make_event([sorted(aliases)[0]], uid=key)
+                  for key, _label, aliases in refresh.CATEGORY_OPTIONS if key != "festival"]
+        with self.assertRaisesRegex(RuntimeError, "festival"):
+            refresh.validate_source_categories(events)
 
 
 class EventChangeDetectionTests(unittest.TestCase):
