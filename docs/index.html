@@ -289,8 +289,17 @@
     const today = new Date();
     let shownMonth = new Date(today.getFullYear(), today.getMonth(), 1);
     let events = [];
+    let eventDataStatus = 'loading';
     let currentViewEvents = [];
     const modalReturnFocus = new Map();
+
+    function updateHistoryEventCount() {
+      const count = document.getElementById('historyEventCountValue');
+      if (!count) return;
+      count.textContent = eventDataStatus === 'loaded'
+        ? events.length.toLocaleString()
+        : eventDataStatus === 'error' ? 'Unavailable' : 'Loading…';
+    }
 
     function selectedKeys() { return boxes.filter(box => box.checked).map(box => box.value); }
     function updateFeed() {
@@ -652,8 +661,9 @@
       const eventCount = document.createElement('div'); eventCount.className = 'change-meta-item';
       eventCount.id = 'historyEventCount';
       const eventCountLabel = document.createElement('span'); eventCountLabel.textContent = 'Events in calendar';
-      const eventCountValue = document.createElement('strong'); eventCountValue.textContent = 'Loading…'; eventCountValue.id = 'historyEventCountValue';
+      const eventCountValue = document.createElement('strong'); eventCountValue.id = 'historyEventCountValue';
       eventCount.append(eventCountLabel,eventCountValue);
+      updateHistoryEventCount();
       const refreshStatus = document.createElement('div'); refreshStatus.className = 'change-meta-item';
       const refreshLabel = document.createElement('span'); refreshLabel.textContent = 'Refresh status';
       const refreshValue = document.createElement('strong'); refreshValue.className = 'refresh-success'; refreshValue.textContent = data.lastCheckedAt ? 'Successfully published' : 'Not available';
@@ -747,11 +757,15 @@
     fetch('calendar-events.json').then(response => { if (!response.ok) throw new Error('Could not load event data'); return response.json(); })
       .then(data => {
         events = data;
-        const count = document.getElementById('historyEventCountValue');
-        if (count) count.textContent = events.length.toLocaleString();
+        eventDataStatus = 'loaded';
+        updateHistoryEventCount();
         renderCalendar();
       })
-      .catch(() => { calendarStatus.textContent = 'Could not load events. The calendar data will appear after the next successful refresh.'; });
+      .catch(() => {
+        eventDataStatus = 'error';
+        updateHistoryEventCount();
+        calendarStatus.textContent = 'Could not load events. The calendar data will appear after the next successful refresh.';
+      });
   </script>
 </body>
 </html>
