@@ -720,11 +720,6 @@
         if (update.updatedAt) {
           const date = document.createElement('span'); date.className = 'change-update-date';
           date.append(document.createTextNode('Detected: ' + new Date(update.updatedAt).toLocaleString()));
-          const info = document.createElement('span'); info.className = 'sale-info change-history-info';
-          info.textContent = 'i'; info.tabIndex = 0; info.setAttribute('role','note');
-          info.setAttribute('aria-label','About this change timestamp');
-          info.dataset.tooltip = 'When the changes in this section were detected. It only updates when changes are found.';
-          date.append(info);
           head.append(date);
         }
         const counts = document.createElement('span'); counts.className = 'change-counts';
