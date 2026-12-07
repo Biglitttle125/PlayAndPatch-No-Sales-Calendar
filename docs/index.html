@@ -709,13 +709,13 @@
       history.forEach((update, index) => {
         const section = document.createElement('section'); section.className = 'change-update';
         const head = document.createElement('div'); head.className = 'change-update-head';
-        if (index > 0) {
+        if (update.updatedAt) {
           const date = document.createElement('span'); date.className = 'change-update-date';
-          date.append(document.createTextNode(new Date(update.updatedAt).toLocaleString()));
+          date.append(document.createTextNode('Detected: ' + new Date(update.updatedAt).toLocaleString()));
           const info = document.createElement('span'); info.className = 'sale-info change-history-info';
           info.textContent = 'i'; info.tabIndex = 0; info.setAttribute('role','note');
           info.setAttribute('aria-label','About this change timestamp');
-          info.dataset.tooltip = 'When these event changes were detected. It only updates when changes are found.';
+          info.dataset.tooltip = 'When the changes in this section were detected. It only updates when changes are found.';
           date.append(info);
           head.append(date);
         }
