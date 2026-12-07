@@ -619,6 +619,14 @@
         marker.append(info);
       } else {
         marker.textContent = kind === 'added' ? 'NEW' : kind === 'modified' ? 'CHANGED' : 'REMOVED FROM FEED';
+        if (kind === 'removed') {
+          const info = document.createElement('span');
+          info.className = 'sale-info change-info'; info.textContent = 'i';
+          info.tabIndex = 0; info.setAttribute('role','note');
+          info.setAttribute('aria-label','Why this event may still appear on the website');
+          info.dataset.tooltip = "This event has been removed from PlayAndPatch's downloadable .ics file. However, it may still be visible on their website calendar.";
+          marker.append(info);
+        }
       }
       const safeUrl = safeHttpUrl(url);
       const name = document.createElement(safeUrl ? 'a' : 'span');
