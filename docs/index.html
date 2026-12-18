@@ -699,10 +699,15 @@
         content.append(empty); return;
       }
       const latestChange = history[0];
-      const latestCounts = latestChange?.counts || {};
+      const latestCounts = history.reduce((totals, update) => {
+        for (const key of ['added','modified','removed']) {
+          totals[key] += Number(update.counts?.[key] || 0);
+        }
+        return totals;
+      }, { added:0, modified:0, removed:0 });
       const breakdown = document.createElement('div'); breakdown.className = 'change-summary-breakdown';
       [['added','New'],['modified','Changed'],['removed','Removed']].forEach(([key,label]) => {
-        const amount = Number(latestCounts[key] || 0);
+        const amount = latestCounts[key];
         if (!amount) return;
         const badge = document.createElement('span'); badge.className = 'change-count ' + key;
         badge.textContent = amount + ' ' + label; breakdown.append(badge);
