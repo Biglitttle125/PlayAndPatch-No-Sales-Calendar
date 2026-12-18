@@ -115,6 +115,7 @@
     .change-count.removed { color:#fca5a5; }
     .change-item { padding:9px 10px; margin-top:7px; border:1px solid #293752; border-radius:8px; background:#101a2c; }
     .change-item-title { display:flex; align-items:flex-start; gap:7px; color:#eef2ff; font-size:.82rem; font-weight:650; }
+    .change-item-event-title { display:block; margin:5px 0 0 23px; color:#eef2ff; font-size:.82rem; font-weight:650; overflow-wrap:anywhere; }
     .change-kind { flex:0 0 auto; font-size:.7rem; font-weight:700; }
     .change-kind.added { color:#86efac; }
     .change-kind.modified { color:#fcd34d; }
@@ -630,9 +631,11 @@
       }
       const safeUrl = safeHttpUrl(url);
       const name = document.createElement(safeUrl ? 'a' : 'span');
+      name.className = 'change-item-event-title';
       name.textContent = title || 'Untitled event';
-      if (safeUrl) { name.href = safeUrl; name.target = '_blank'; name.rel = 'noopener noreferrer'; name.className = 'event-link'; }
-      heading.append(makeChangeIcon('calendar','change-event-icon'),marker,name); item.append(heading);
+      if (safeUrl) { name.href = safeUrl; name.target = '_blank'; name.rel = 'noopener noreferrer event-link'; }
+      heading.append(makeChangeIcon('calendar','change-event-icon'),marker);
+      item.append(heading,name);
       details.forEach(detail => {
         const line = document.createElement('p'); line.className = 'change-date';
         line.append(makeChangeIcon('date','change-date-icon'),document.createTextNode(detail));
