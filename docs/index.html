@@ -106,6 +106,17 @@
     .change-content { display:grid; gap:12px; padding:0 15px 15px; }
     .change-update { padding-top:12px; border-top:1px solid #263550; }
     .change-update:first-child { border-top:0; padding-top:0; }
+    .change-item { padding:6px 8px; margin-top:5px; border-radius:7px; }
+    .change-item-title { gap:6px; font-size:.78rem; }
+    .change-item-event-title { margin-top:3px; font-size:.79rem; }
+    .change-date { margin-top:3px; font-size:.7rem; line-height:1.35; }
+    .change-kind { font-size:.66rem; }
+    .previous-changes { border-top:1px solid #263550; padding-top:9px; }
+    .previous-changes > summary { color:#aebbd4; font-size:.78rem; font-weight:650; cursor:pointer; list-style:none; }
+    .previous-changes > summary::-webkit-details-marker { display:none; }
+    .previous-changes > summary::before { content:"▸"; display:inline-block; margin-right:7px; color:#a5b4fc; }
+    .previous-changes[open] > summary::before { content:"▾"; }
+    .previous-changes .change-update { margin-top:9px; }
     .change-update-head { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; color:#9daecc; font-size:.76rem; margin-bottom:9px; }
     .change-update-date { display:inline-flex; align-items:center; gap:6px; }
     .change-counts { display:flex; flex-wrap:wrap; gap:6px; }
@@ -717,7 +728,7 @@
         detected.append(detectedText);
         meta.append(detected);
       }
-      history.forEach((update, index) => {
+      const renderUpdate = update => {
         const section = document.createElement('section'); section.className = 'change-update';
         const head = document.createElement('div'); head.className = 'change-update-head';
         if (update.updatedAt) {
@@ -733,18 +744,21 @@
           badge.textContent = count + ' ' + label; counts.append(badge);
         });
         head.append(counts); section.append(head);
-        (update.added || []).forEach(entry => addChangeItem(section,'added',entry.event?.title,[
-          formatChangeEventDate(entry.event)
-        ], entry.event?.url));
+        (update.added || []).forEach(entry => addChangeItem(section,'added',entry.event?.title,[formatChangeEventDate(entry.event)],entry.event?.url));
         (update.modified || []).forEach(entry => addChangeItem(section,'modified',entry.event?.title,
-          (entry.changes || []).map(change => change.field + ': ' + displayChangeValue(change.old) + ' → ' + displayChangeValue(change.new)),
-          entry.event?.url
-        ));
-        (update.removed || []).forEach(entry => addChangeItem(section,'removed',entry.event?.title,[
-          formatChangeEventDate(entry.event)
-        ], entry.event?.url));
-        content.append(section);
-      });
+          (entry.changes || []).map(change => change.field + ': ' + displayChangeValue(change.old) + ' → ' + displayChangeValue(change.new)),entry.event?.url));
+        (update.removed || []).forEach(entry => addChangeItem(section,'removed',entry.event?.title,[formatChangeEventDate(entry.event)],entry.event?.url));
+        return section;
+      };
+      content.append(renderUpdate(history[0]));
+      if (history.length > 1) {
+        const previous = document.createElement('details'); previous.className = 'previous-changes';
+        const previousSummary = document.createElement('summary');
+        previousSummary.textContent = 'Previous changes (' + (history.length - 1) + ' updates)';
+        previous.append(previousSummary);
+        history.slice(1).forEach(update => previous.append(renderUpdate(update)));
+        content.append(previous);
+      }
     }
     function formatChangeEventDate(event) {
       if (!event) return 'Event details unavailable';
