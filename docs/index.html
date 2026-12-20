@@ -681,6 +681,16 @@
       refreshStatus.append(refreshLabel,refreshValue);
       meta.append(checked,eventCount,refreshStatus);
       content.append(meta);
+      const latestChange = history[0];
+      const latestCounts = latestChange?.counts || {};
+      const breakdown = document.createElement('div'); breakdown.className = 'change-summary-breakdown';
+      [['added','New'],['modified','Changed'],['removed','Removed']].forEach(([key,label]) => {
+        const amount = latestCounts[key];
+        if (!amount) return;
+        const badge = document.createElement('span'); badge.className = 'change-count ' + key;
+        badge.textContent = amount + ' ' + label; breakdown.append(badge);
+      });
+      if (breakdown.childElementCount) content.append(breakdown);
       const pending = Array.isArray(data.pendingRemovals) ? data.pendingRemovals : [];
       if (pending.length) {
         const notice = document.createElement('section'); notice.className = 'change-update';
@@ -698,16 +708,6 @@
         empty.textContent = data.baselineAvailable ? 'No confirmed event changes have been detected yet.' : 'Change tracking starts with the next successful refresh.';
         content.append(empty); return;
       }
-      const latestChange = history[0];
-      const latestCounts = latestChange?.counts || {};
-      const breakdown = document.createElement('div'); breakdown.className = 'change-summary-breakdown';
-      [['added','New'],['modified','Changed'],['removed','Removed']].forEach(([key,label]) => {
-        const amount = latestCounts[key];
-        if (!amount) return;
-        const badge = document.createElement('span'); badge.className = 'change-count ' + key;
-        badge.textContent = amount + ' ' + label; breakdown.append(badge);
-      });
-      if (breakdown.childElementCount) content.append(breakdown);
       if (latestChange?.updatedAt) {
         const detected = document.createElement('div'); detected.className = 'change-empty change-checked change-detected';
         const detectedText = document.createElement('span'); detectedText.className = 'change-checked-text';
